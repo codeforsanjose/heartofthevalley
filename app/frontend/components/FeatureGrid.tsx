@@ -12,7 +12,10 @@ export const FeatureGrid = ({ features, searchTerm }: FeatureGridProps) => {
       {features
         .filter(({ title }) => title?.toLowerCase().includes(searchTerm.toLowerCase()))
         .map(({ imagePath, SK, title }) => {
-          if (!imagePath || !SK || !title) throw new Error("There was an error retreiving or rendering feature data.");
+          if (!imagePath || !SK || !title) {
+            console.warn("Skipping feature with missing fields:", { SK, title, imagePath });
+            return null;
+          }
           const id = SK.split("#")[1]; // Ex: "FEATURE#123" -> "123"
           return <FeatureCard key={id} imgSrc={imagePath} title={title} id={id} />;
         })}

@@ -14,8 +14,15 @@ export const onBeforePrerenderStart: OnBeforePrerenderStartAsync = async () => {
   // Get the list of feature IDs from Dynamodb
   const features = await getAllFeatures("SK,imagePath,title,description");
 
+  // Skip (rather than fail the whole build on) features with missing fields
+  const completeFeatures = features.filter(({ SK, title, imagePath }) => {
+    if (SK && title && imagePath) return true;
+    console.warn(`Skipping feature with missing fields: ${JSON.stringify({ SK, title, imagePath })}`);
+    return false;
+  });
+
   // Map the feature IDs to route parameters
-  return features.map(({ SK, imagePath, title, description }) => {
+  return completeFeatures.map(({ SK, imagePath, title, description }) => {
     // Sanity check
     if (!SK || !title || !imagePath) {
       throw new Error(
